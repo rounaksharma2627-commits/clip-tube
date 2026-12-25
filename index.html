@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipTube Studio — Full HD 1080p Channel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            yt: {
+              bg: '#0f0f0f',
+              surface: '#161616',
+              card: '#212121',
+              hover: '#2d2d2d',
+              border: '#303030',
+              text: '#f1f1f1',
+              muted: '#aaaaaa',
+              blue: '#3ea6ff',
+              red: '#ff0033'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0f0f0f;
+      color: #f1f1f1;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f0f0f; }
+    ::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555555; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-yt-bg text-yt-text antialiased selection:bg-yt-blue/30">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-yt-border/70 bg-yt-bg/95 px-3 backdrop-blur-md sm:px-6">
+    <!-- Left: Brand -->
+    <div class="flex shrink-0 items-center gap-2.5">
+      <button onclick="setAppMode('channel'); switchTab('home');" class="flex items-center gap-2 focus:outline-none">
+        <span class="flex h-7 w-10 items-center justify-center rounded-lg bg-yt-red text-white shadow">
+          <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span class="text-base font-extrabold tracking-tight sm:text-lg">ClipTube</span>
+        <span id="mode-badge" class="hidden rounded border border-yt-border bg-yt-card px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-yt-muted sm:inline">1080p HD</span>
+      </button>
+    </div>
+
+    <!-- Center: Global Search -->
+    <div class="hidden max-w-md flex-1 md:flex">
+      <div class="relative flex w-full items-center">
+        <svg class="pointer-events-none absolute left-3 h-4 w-4 text-yt-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="global-search" oninput="onSearchChange(this.value)" type="text" placeholder="Search clips, #tags, or descriptions..." class="w-full rounded-full border border-yt-border bg-yt-surface py-1.5 pl-9 pr-4 text-sm text-white placeholder-yt-muted focus:border-yt-blue focus:outline-none" />
+      </div>
+    </div>
+
+    <!-- Right: Clock + Actions -->
+    <div class="flex shrink-0 items-center gap-2">
+      <div class="hidden items-center gap-2 rounded-full border border-yt-border bg-yt-surface px-3 py-1 text-[11px] text-yt-muted xl:flex">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="live-clock" class="tabular-nums">Syncing...</span>
+      </div>
+
+      <button onclick="openClipModal()" class="flex items-center gap-1.5 rounded-full bg-yt-card px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-yt-hover sm:px-3.5 sm:text-sm">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span class="hidden sm:inline">Upload</span>
+      </button>
+
+      <button id="studio-toggle-btn" onclick="toggleAppMode()" class="flex items-center gap-1.5 rounded-full border border-yt-blue/50 bg-yt-blue/10 px-3 py-1.5 text-xs font-semibold text-yt-blue transition hover:bg-yt-blue/20 sm:px-3.5 sm:text-sm">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span>Studio Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE SEARCH BAR -->
+  <div class="border-b border-yt-border/50 bg-yt-bg px-3 py-2 md:hidden">
+    <div class="relative flex items-center">
+      <svg class="pointer-events-none absolute left-3 h-4 w-4 text-yt-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+      <input id="mobile-search" oninput="onSearchChange(this.value)" type="text" placeholder="Search clips or #tags..." class="w-full rounded-full border border-yt-border bg-yt-surface py-1.5 pl-9 pr-4 text-xs text-white placeholder-yt-muted focus:border-yt-blue focus:outline-none" />
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: PUBLIC CHANNEL FRONTEND                                       -->
+  <!-- ===================================================================== -->
+  <main id="channel-view" class="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+
+    <!-- CHANNEL BANNER -->
+    <div class="group relative mt-4 aspect-[4/1] min-h-[140px] w-full overflow-hidden rounded-2xl bg-yt-surface sm:aspect-[5.2/1] sm:min-h-[190px]">
+      <img id="channel-banner" src="" alt="Channel Banner" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.01]" onerror="this.src='https://placehold.co/1600x320/111827/38bdf8?text=FULL+HD+1080p+CLIPS'" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+      <button onclick="openProfileModal()" class="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-black sm:opacity-0 sm:group-hover:opacity-100">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3a2 2 0 01.586-1.414z"/></svg>
+        Customize Banner
+      </button>
+    </div>
+
+    <!-- CHANNEL PROFILE HEADER -->
+    <section class="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+      <div class="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-yt-border bg-yt-card sm:h-36 sm:w-36">
+        <img id="channel-avatar" src="" alt="Channel Avatar" class="h-full w-full object-cover" onerror="this.src='https://placehold.co/300x300/18181b/f4f4f5?text=AV'" />
+      </div>
+
+      <div class="flex flex-1 flex-col gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 id="channel-name" class="text-2xl font-extrabold tracking-tight sm:text-4xl"></h1>
+          <span id="channel-verified" title="Verified Creator" class="hidden text-neutral-300">
+            <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/></svg>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-yt-muted">
+          <span id="channel-handle" class="font-medium text-yt-text"></span>
+          <span>•</span>
+          <span id="channel-subs"></span>
+          <span>•</span>
+          <span id="channel-clip-count"></span>
+        </div>
+
+        <p id="channel-bio" class="max-w-2xl text-sm leading-relaxed text-yt-muted"></p>
+
+        <div id="channel-links-preview" class="flex flex-wrap items-center gap-3 text-xs font-medium text-yt-blue"></div>
+
+        <div class="mt-2 flex flex-wrap items-center gap-2.5">
+          <button id="subscribe-btn" onclick="toggleSubscribe()" class="rounded-full bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-neutral-200 active:scale-95">
+            Subscribe
+          </button>
+          <button onclick="openProfileModal()" class="rounded-full bg-yt-card px-4 py-2 text-sm font-medium text-white transition hover:bg-yt-hover">
+            Edit Channel
+          </button>
+          <button onclick="copyText(window.location.href, 'Channel link copied!')" class="flex items-center gap-1.5 rounded-full bg-yt-card px-4 py-2 text-sm font-medium text-white transition hover:bg-yt-hover">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <div class="mt-6 flex items-center justify-between gap-4 border-b border-yt-border">
+      <nav class="no-scrollbar flex gap-6 overflow-x-auto" aria-label="Channel tabs">
+        <button data-tab="home" onclick="switchTab('home')" class="tab-btn whitespace-nowrap border-b-2 border-white py-3 text-sm font-semibold text-white transition">Home</button>
+        <button data-tab="videos" onclick="switchTab('videos')" class="tab-btn whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-medium text-yt-muted transition hover:text-white">Videos</button>
+        <button data-tab="shorts" onclick="switchTab('shorts')" class="tab-btn whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-medium text-yt-muted transition hover:text-white">Shorts</button>
+        <button data-tab="playlists" onclick="switchTab('playlists')" class="tab-btn whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-medium text-yt-muted transition hover:text-white">Playlists</button>
+        <button data-tab="about" onclick="switchTab('about')" class="tab-btn whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-medium text-yt-muted transition hover:text-white">About</button>
+      </nav>
+
+      <div id="sort-bar" class="hidden shrink-0 items-center gap-2 pb-1 sm:flex">
+        <select id="sort-select" onchange="renderChannelContent()" class="rounded-lg border border-yt-border bg-yt-surface px-2.5 py-1.5 text-xs font-medium text-white focus:border-yt-blue focus:outline-none">
+          <option value="newest">Newest (Publish Date)</option>
+          <option value="oldest">Oldest (Publish Date)</option>
+          <option value="views">Most Viewed</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- CATEGORY FILTER CHIPS -->
+    <div id="chip-bar" class="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+    <!-- TAB CONTENT AREA -->
+    <div id="channel-tab-content" class="mt-6"></div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: CREATOR STUDIO DASHBOARD                                      -->
+  <!-- ===================================================================== -->
+  <main id="studio-view" class="mx-auto hidden max-w-7xl px-4 pb-20 sm:px-6">
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Creator Studio Dashboard</h1>
+        <p class="mt-1 text-sm text-yt-muted">Manage 1080p clips, backdate or schedule publish times in real time, and back up your channel.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openClipModal()" class="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-neutral-200">+ Upload Clip</button>
+        <button onclick="exportData()" class="rounded-full bg-yt-card px-4 py-2 text-xs font-semibold text-white hover:bg-yt-hover">Export JSON</button>
+        <label class="cursor-pointer rounded-full bg-yt-card px-4 py-2 text-xs font-semibold text-white hover:bg-yt-hover">
+          Import JSON
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importData(event)" />
+        </label>
+        <button onclick="resetDemoData()" class="rounded-full border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-400 hover:bg-red-500/10">Reset Demo</button>
+      </div>
+    </div>
+
+    <!-- ANALYTICS SUMMARY CARDS -->
+    <div id="studio-analytics" class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-5"></div>
+
+    <!-- CONTENT MANAGER TABLE -->
+    <div class="mt-8 overflow-hidden rounded-2xl border border-yt-border bg-yt-surface">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-yt-border px-5 py-4">
+        <h2 class="text-base font-bold">Channel Content Manager</h2>
+        <span class="text-xs text-yt-muted">Edits sync immediately everywhere in real time</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-yt-border bg-yt-card/60 text-xs uppercase tracking-wider text-yt-muted">
+            <tr>
+              <th class="px-5 py-3">Clip</th>
+              <th class="px-4 py-3">Visibility</th>
+              <th class="px-4 py-3">Publish Date &amp; Live Age</th>
+              <th class="px-4 py-3 text-right">Views</th>
+              <th class="px-4 py-3 text-right">Likes</th>
+              <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studio-table-body" class="divide-y divide-yt-border/60"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- WATCH PAGE MODAL (FULL HD 1080p PLAYER + COMMENTS + UP NEXT)          -->
+  <!-- ===================================================================== -->
+  <div id="watch-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-yt-bg/98">
+    <div class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-yt-border bg-yt-bg/95 px-4 backdrop-blur-md">
+      <div class="flex items-center gap-3">
+        <button onclick="closeWatchModal()" class="flex items-center gap-1.5 rounded-full bg-yt-card px-3 py-1.5 text-xs font-semibold text-white hover:bg-yt-hover">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <span class="rounded border border-yt-border bg-yt-surface px-2 py-0.5 text-[10px] font-bold text-yt-blue">1080p HD PLAYER</span>
+      </div>
+      <button id="watch-edit-btn" class="rounded-full bg-yt-blue/15 px-3.5 py-1.5 text-xs font-semibold text-yt-blue hover:bg-yt-blue/25">
+        Edit Date / Info
+      </button>
+    </div>
+
+    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 p-4 lg:grid-cols-3 lg:p-6">
+      <!-- LEFT: Player, Info, Description, Comments -->
+      <div class="lg:col-span-2">
+        <div class="overflow-hidden rounded-2xl border border-yt-border bg-black">
+          <video id="watch-video" controls playsinline preload="metadata" class="aspect-video w-full bg-black"></video>
+          <!-- Enhanced Player Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-yt-border/60 bg-yt-surface px-4 py-2 text-xs text-yt-muted">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-white">Speed:</span>
+              <select id="player-speed" onchange="setPlaybackSpeed(this.value)" class="rounded bg-yt-card px-2 py-1 text-white focus:outline-none">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1x Normal</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+              <button id="player-loop-btn" onclick="togglePlayerLoop()" class="rounded bg-yt-card px-2.5 py-1 font-medium text-white hover:bg-yt-hover">Loop: Off</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="togglePiP()" class="rounded bg-yt-card px-2.5 py-1 font-medium text-white hover:bg-yt-hover">Picture-in-Picture</button>
+              <span class="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white">1080p HD</span>
+            </div>
+          </div>
+        </div>
+
+        <h1 id="watch-title" class="mt-4 text-xl font-bold leading-snug sm:text-2xl"></h1>
+
+        <!-- Channel & Engagement Row -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-4 border-b border-yt-border pb-4">
+          <div class="flex items-center gap-3">
+            <img id="watch-avatar" src="" alt="" class="h-10 w-10 rounded-full object-cover" />
+            <div>
+              <div id="watch-channel-name" class="text-sm font-bold"></div>
+              <div id="watch-channel-subs" class="text-xs text-yt-muted"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex overflow-hidden rounded-full bg-yt-card">
+              <button id="watch-like-btn" onclick="toggleWatchReaction('like')" class="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white transition hover:bg-yt-hover">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                <span id="watch-like-count">0</span>
+              </button>
+              <div class="w-px bg-yt-border"></div>
+              <button id="watch-dislike-btn" onclick="toggleWatchReaction('dislike')" class="flex items-center px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-yt-hover" title="Dislike">
+                <svg class="h-4 w-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+              </button>
+            </div>
+
+            <button onclick="copyText(window.location.href, 'Clip link copied!')" class="flex items-center gap-1.5 rounded-full bg-yt-card px-4 py-2 text-xs font-semibold text-white hover:bg-yt-hover">
+              Share
+            </button>
+
+            <select id="watch-playlist-select" onchange="addClipToPlaylist(this.value)" class="rounded-full bg-yt-card px-3 py-2 text-xs font-semibold text-white focus:outline-none">
+              <option value="">+ Add to Playlist</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Description Box -->
+        <div class="mt-4 rounded-xl bg-yt-card p-4 text-sm">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+            <span id="watch-views"></span>
+            <span id="watch-relative" class="tabular-nums text-emerald-400"></span>
+            <span id="watch-exact-date" class="text-xs font-normal text-yt-muted"></span>
+          </div>
+          <div id="watch-tags" class="mt-2 flex flex-wrap gap-1.5"></div>
+          <p id="watch-description" class="mt-2 whitespace-pre-line text-yt-text/90"></p>
+        </div>
+
+        <!-- Comments Section -->
+        <section class="mt-6">
+          <h2 class="text-base font-bold"><span id="comment-count">0</span> Comments</h2>
+          <form onsubmit="addComment(event)" class="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input id="comment-author" placeholder="Your name" value="Viewer" class="w-full rounded-lg border border-yt-border bg-yt-surface px-3 py-2 text-xs text-white focus:border-yt-blue focus:outline-none sm:w-36" />
+            <input id="comment-text" required placeholder="Add a comment..." class="flex-1 rounded-lg border border-yt-border bg-yt-surface px-3 py-2 text-xs text-white focus:border-yt-blue focus:outline-none" />
+            <input id="comment-date" type="datetime-local" title="Optional custom comment timestamp" class="rounded-lg border border-yt-border bg-yt-surface px-2.5 py-2 text-xs text-white focus:border-yt-blue focus:outline-none" />
+            <button type="submit" class="rounded-lg bg-yt-blue px-4 py-2 text-xs font-semibold text-black hover:bg-sky-300">Post</button>
+          </form>
+          <div id="comments-list" class="mt-4 space-y-3"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT: Up Next Sidebar -->
+      <aside class="lg:col-span-1">
+        <h3 class="mb-3 text-sm font-bold text-yt-text">Up Next</h3>
+        <div id="up-next-list" class="space-y-3"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADD / EDIT CLIP MODAL (WITH PRESETS & AUTO-THUMBNAIL)                 -->
+  <!-- ===================================================================== -->
+  <div id="clip-modal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:p-6">
+    <form onsubmit="saveClip(event)" class="w-full max-w-2xl rounded-2xl border border-yt-border bg-yt-surface p-5 shadow-2xl sm:p-6">
+      <div class="flex items-center justify-between">
+        <h2 id="clip-modal-title" class="text-lg font-bold">Upload / Edit 1080p Clip</h2>
+        <button type="button" onclick="closeClipModal()" class="text-yt-muted hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="clip-id" />
+
+      <div class="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Title *</label>
+          <input id="clip-title" required placeholder="e.g. Cyberpunk Night Drift — 10s (1080p)" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:border-yt-blue focus:outline-none" />
+        </div>
+
+        <!-- Date/Time + Quick Presets -->
+        <div class="sm:col-span-2 rounded-xl border border-yt-border bg-yt-bg/60 p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-semibold text-white">Publish Date &amp; Time *</label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setDatePreset(0)" class="rounded bg-yt-card px-2 py-1 text-[11px] font-medium text-white hover:bg-yt-hover">Now</button>
+              <button type="button" onclick="setDatePreset(24)" class="rounded bg-yt-card px-2 py-1 text-[11px] font-medium text-emerald-400 hover:bg-yt-hover">Yesterday</button>
+              <button type="button" onclick="setDatePreset(168)" class="rounded bg-yt-card px-2 py-1 text-[11px] font-medium text-white hover:bg-yt-hover">Last Week</button>
+              <button type="button" onclick="setDatePreset(720)" class="rounded bg-yt-card px-2 py-1 text-[11px] font-medium text-white hover:bg-yt-hover">Last Month</button>
+              <button type="button" onclick="setDatePreset(-24)" class="rounded bg-yt-card px-2 py-1 text-[11px] font-medium text-amber-400 hover:bg-yt-hover">Tomorrow</button>
+            </div>
+          </div>
+          <input id="clip-date" type="datetime-local" required class="mt-2 w-full rounded-lg border border-yt-border bg-yt-surface px-3 py-2 text-white focus:border-yt-blue focus:outline-none" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Direct 1080p MP4 URL (Cloudinary, Internet Archive, GitHub Release)</label>
+          <input id="clip-url" placeholder="https://.../clip.mp4" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:border-yt-blue focus:outline-none" />
+          <div class="mt-1.5 flex flex-wrap items-center gap-3 text-xs">
+            <label class="cursor-pointer font-medium text-yt-blue hover:underline">
+              Or pick local .mp4 for instant preview
+              <input type="file" accept="video/*" class="hidden" onchange="handleLocalVideo(event)" />
+            </label>
+            <button type="button" onclick="captureAutoThumbnail()" class="font-medium text-emerald-400 hover:underline">Auto-capture thumbnail frame</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Thumbnail URL</label>
+          <input id="clip-thumb" placeholder="https://.../thumb.jpg" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:border-yt-blue focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Category</label>
+          <select id="clip-category" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:border-yt-blue focus:outline-none">
+            <option>Highlights</option>
+            <option>Gaming</option>
+            <option>Edits</option>
+            <option>Cinematics</option>
+            <option>Tech</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Tags (comma separated)</label>
+          <input id="clip-tags" placeholder="1080p, 10s, cinematic" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:border-yt-blue focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-yt-muted">Duration</label>
+            <input id="clip-duration" value="0:10" class="w-full rounded-lg border border-yt-border bg-yt-bg px-2.5 py-2 text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-yt-muted">Views</label>
+            <input id="clip-views" type="number" min="0" value="0" class="w-full rounded-lg border border-yt-border bg-yt-bg px-2.5 py-2 text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-yt-muted">Likes</label>
+            <input id="clip-likes" type="number" min="0" value="0" class="w-full rounded-lg border border-yt-border bg-yt-bg px-2.5 py-2 text-white focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
+          <label class="flex cursor-pointer items-center gap-2 text-xs text-yt-text">
+            <input id="clip-is-short" type="checkbox" class="h-4 w-4 accent-yt-blue" />
+            Format as Short (9:16)
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-xs text-amber-400">
+            <input id="clip-hide-future" type="checkbox" class="h-4 w-4 accent-amber-400" />
+            Auto-hide until publish time
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-xs text-yt-muted">
+            <input id="clip-unlisted" type="checkbox" class="h-4 w-4 accent-neutral-400" />
+            Unlisted
+          </label>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Description</label>
+          <textarea id="clip-desc" rows="2" placeholder="Describe your 10-second Full HD clip..." class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:border-yt-blue focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-between">
+        <button type="button" id="clip-delete-btn" onclick="deleteCurrentClip()" class="hidden rounded-full border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-400 hover:bg-red-500/10">Delete</button>
+        <div class="ml-auto flex gap-2">
+          <button type="button" onclick="closeClipModal()" class="rounded-full bg-yt-card px-4 py-2 text-xs font-semibold text-white hover:bg-yt-hover">Cancel</button>
+          <button type="submit" class="rounded-full bg-white px-5 py-2 text-xs font-semibold text-black hover:bg-neutral-200">Save Clip</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:p-6">
+    <form onsubmit="saveProfile(event)" class="w-full max-w-lg rounded-2xl border border-yt-border bg-yt-surface p-5 shadow-2xl sm:p-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Edit Channel Profile</h2>
+        <button type="button" onclick="closeProfileModal()" class="text-yt-muted hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-yt-muted">Channel Name</label>
+            <input id="prof-name" required class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-yt-muted">@Handle</label>
+            <input id="prof-handle" required class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-yt-muted">Subscribers Label</label>
+            <input id="prof-subs" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:outline-none" />
+          </div>
+          <div class="flex items-end pb-2">
+            <label class="flex cursor-pointer items-center gap-2 text-xs text-white">
+              <input id="prof-verified" type="checkbox" class="h-4 w-4 accent-yt-blue" />
+              Verified Badge
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Avatar URL</label>
+          <input id="prof-avatar" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:outline-none" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Banner URL</label>
+          <input id="prof-banner" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:outline-none" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-medium text-yt-muted">Bio</label>
+          <textarea id="prof-bio" rows="3" class="w-full rounded-lg border border-yt-border bg-yt-bg px-3 py-2 text-white focus:outline-none"></textarea>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" onclick="closeProfileModal()" class="rounded-full bg-yt-card px-4 py-2 text-xs font-semibold text-white hover:bg-yt-hover">Cancel</button>
+        <button type="submit" class="rounded-full bg-white px-5 py-2 text-xs font-semibold text-black hover:bg-neutral-200">Save Profile</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-full border border-yt-border bg-yt-card px-5 py-2.5 text-xs font-semibold text-white opacity-0 shadow-2xl transition duration-300"></div>
+
+  <script>
+    const STORAGE_KEY = 'cliptube_studio_pro_v2';
+
+    function offsetISO(hoursAgo) {
+      const d = new Date(Date.now() - hoursAgo * 3600 * 1000);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    const DEFAULT_STATE = {
+      subscribed: false,
+      profile: {
+        name: 'Aarav Visuals',
+        handle: '@aarav1080p',
+        verified: true,
+        subscribers: '28.4K subscribers',
+        joinDate: 'Joined Jan 2024',
+        avatar: 'https://placehold.co/300x300/18181b/3ea6ff?text=AV',
+        banner: 'https://placehold.co/1600x320/0b1120/38bdf8?text=FULL+HD+1080p+CLIP+STUDIO',
+        bio: 'Curated 10-second Full HD (1080p) visual clips, gaming highlights, and cinematic edits.\nEvery publish date & timestamp updates live in real time and can be edited from Studio Mode.',
+        links: [
+          { label: 'Instagram', url: 'https://instagram.com' },
+          { label: 'GitHub', url: 'https://github.com' }
+        ]
+      },
+      playlists: [
+        { id: 'pl-1', name: 'Best 1080p Edits', clipIds: ['clip-1', 'clip-2'] },
+        { id: 'pl-2', name: 'Gaming Highlights', clipIds: ['clip-3'] }
+      ],
+      clips: [
+        {
+          id: 'clip-1',
+          title: 'Blazing Cinema Intro — 10s Test Clip (1080p)',
+          description: 'Published today! High-contrast 10-second Full HD clip streamed directly via MP4 with zero external upload date leaks. #1080p #cinematic',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+          thumbnail: 'https://placehold.co/640x360/1e1b4b/93c5fd?text=1080p+Today',
+          category: 'Cinematics',
+          tags: ['1080p', 'cinematic', 'intro'],
+          duration: '0:15',
+          views: 4820,
+          likes: 342,
+          reaction: null,
+          isShort: false,
+          unlisted: false,
+          hideUntilPublished: false,
+          publishDate: offsetISO(2),
+          comments: [
+            { id: 'c1', author: 'Rohan', text: 'Insane clarity for a 10-second clip!', likes: 14, pinned: true, date: offsetISO(1) }
+          ]
+        },
+        {
+          id: 'clip-2',
+          title: 'Night Drive Escape — Backdated to Yesterday',
+          description: 'This clip was backdated to yesterday. Notice how its relative timer, sort position, watch page, and Studio table all show yesterday everywhere. #edits #nightdrive',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+          thumbnail: 'https://placehold.co/640x360/064e3b/6ee7b7?text=Published+Yesterday',
+          category: 'Edits',
+          tags: ['edits', 'nightdrive', '1080p'],
+          duration: '0:15',
+          views: 19450,
+          likes: 1208,
+          reaction: null,
+          isShort: false,
+          unlisted: false,
+          hideUntilPublished: false,
+          publishDate: offsetISO(26),
+          comments: []
+        },
+        {
+          id: 'clip-3',
+          title: 'Joyrides Quick Highlight (Vertical Short)',
+          description: 'Fast 10s vertical clip optimized for mobile Shorts feed. #gaming #shorts',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
+          thumbnail: 'https://placehold.co/360x640/3f1d38/f9a8d4?text=9:16+Short',
+          category: 'Gaming',
+          tags: ['gaming', 'shorts', 'highlight'],
+          duration: '0:15',
+          views: 11200,
+          likes: 890,
+          reaction: null,
+          isShort: true,
+          unlisted: false,
+          hideUntilPublished: false,
+          publishDate: offsetISO(52),
+          comments: []
+        },
+        {
+          id: 'clip-4',
+          title: 'Upcoming Premiere — Scheduled Release',
+          description: 'This clip is scheduled in the future! Toggle "Auto-hide until publish time" in Studio Mode if you want it completely hidden until the countdown hits zero.',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+          thumbnail: 'https://placehold.co/640x360/451a03/fcd34d?text=Scheduled+1080p',
+          category: 'Highlights',
+          tags: ['premiere', 'upcoming'],
+          duration: '0:10',
+          views: 0,
+          likes: 0,
+          reaction: null,
+          isShort: false,
+          unlisted: false,
+          hideUntilPublished: false,
+          publishDate: offsetISO(-20),
+          comments: []
+        }
+      ]
+    };
+
+    let state = loadState();
+    let appMode = 'channel';
+    let currentTab = 'home';
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let activeWatchId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function persistState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { showToast('Storage full — local blob files are session-only.'); }
+    }
+
+    function formatViews(n) {
+      n = Number(n) || 0;
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M views';
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K views';
+      return n + ' views';
+    }
+
+    function formatRelativeTime(iso, now = new Date()) {
+      const diffSec = Math.floor((now - new Date(iso)) / 1000);
+      const abs = Math.abs(diffSec);
+      const d = Math.floor(abs / 86400);
+      const h = Math.floor((abs % 86400) / 3600);
+      const m = Math.floor((abs % 3600) / 60);
+      const s = abs % 60;
+      if (diffSec < 0) {
+        if (d > 0) return `Releases in ${d}d ${h}h`;
+        if (h > 0) return `Releases in ${h}h ${m}m`;
+        return `Releases in ${m}m ${s}s`;
+      }
+      if (abs < 60) return `Published ${s}s ago`;
+      if (abs < 3600) return `Published ${m}m ago`;
+      if (abs < 86400) return `Published ${h}h ago`;
+      if (d === 1) return `Published yesterday`;
+      if (d < 30) return `Published ${d}d ago`;
+      return `Published ${Math.floor(d / 30)}mo ago`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('opacity-0'), 2600);
+    }
+
+    function copyText(text, msg) {
+      const i = document.createElement('input');
+      i.value = text;
+      document.body.appendChild(i);
+      i.select();
+      try { document.execCommand('copy'); showToast(msg); } catch { showToast('Copy failed'); }
+      document.body.removeChild(i);
+    }
+
+    // MODE SWITCHING
+    function toggleAppMode() { setAppMode(appMode === 'channel' ? 'studio' : 'channel'); }
+    function setAppMode(mode) {
+      appMode = mode;
+      document.getElementById('channel-view').classList.toggle('hidden', mode !== 'channel');
+      document.getElementById('studio-view').classList.toggle('hidden', mode !== 'studio');
+      const btn = document.getElementById('studio-toggle-btn');
+      btn.innerHTML = mode === 'studio' ? '<span>← View Channel</span>' : '<span>Studio Mode</span>';
+      document.getElementById('mode-badge').textContent = mode === 'studio' ? 'STUDIO' : '1080p HD';
+      if (mode === 'studio') renderStudio();
+      else { renderProfile(); renderChannelContent(); }
+    }
+
+    function onSearchChange(val) {
+      searchQuery = val.trim().toLowerCase();
+      const gs = document.getElementById('global-search');
+      const ms = document.getElementById('mobile-search');
+      if (gs && gs.value !== val) gs.value = val;
+      if (ms && ms.value !== val) ms.value = val;
+      renderChannelContent();
+    }
+
+    // PROFILE RENDER
+    function renderProfile() {
+      const p = state.profile;
+      document.getElementById('channel-banner').src = p.banner;
+      document.getElementById('channel-avatar').src = p.avatar;
+      document.getElementById('channel-name').textContent = p.name;
+      document.getElementById('channel-handle').textContent = p.handle;
+      document.getElementById('channel-subs').textContent = p.subscribers;
+      document.getElementById('channel-clip-count').textContent = `${state.clips.length} clips`;
+      document.getElementById('channel-bio').textContent = p.bio.split('\n')[0];
+      document.getElementById('channel-verified').classList.toggle('hidden', !p.verified);
+      document.getElementById('channel-links-preview').innerHTML = (p.links || []).map(l =>
+        `<a href="${escapeHtml(l.url)}" target="_blank" class="hover:underline">${escapeHtml(l.label)} ↗</a>`
+      ).join('');
+      const subBtn = document.getElementById('subscribe-btn');
+      subBtn.textContent = state.subscribed ? 'Subscribed' : 'Subscribe';
+      subBtn.className = state.subscribed
+        ? 'rounded-full bg-yt-card px-5 py-2 text-sm font-semibold text-white transition hover:bg-yt-hover'
+        : 'rounded-full bg-white px-5 py-2 text-sm font-semibold text-black transition hover:bg-neutral-200';
+      renderChips();
+    }
+
+    function toggleSubscribe() {
+      state.subscribed = !state.subscribed;
+      persistState();
+      renderProfile();
+      showToast(state.subscribed ? 'Subscribed!' : 'Unsubscribed');
+    }
+
+    function renderChips() {
+      const cats = ['All', ...new Set(state.clips.map(c => c.category).filter(Boolean))];
+      const bar = document.getElementById('chip-bar');
+      bar.innerHTML = cats.map(cat => {
+        const active = activeCategory === cat;
+        return `<button onclick="activeCategory='${escapeHtml(cat)}'; renderChips(); renderChannelContent();" class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${active ? 'bg-white text-black' : 'bg-yt-card text-yt-text hover:bg-yt-hover'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('border-white', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-yt-muted', !active);
+      });
+      document.getElementById('chip-bar').classList.toggle('hidden', tab === 'about' || tab === 'playlists');
+      document.getElementById('sort-bar').classList.toggle('hidden', tab === 'about' || tab === 'playlists');
+      renderChannelContent();
+    }
+
+    function getFilteredClips(onlyShorts = null) {
+      const now = new Date();
+      const sortMode = document.getElementById('sort-select').value;
+      return state.clips
+        .filter(c => {
+          if (c.unlisted) return false;
+          if (c.hideUntilPublished && new Date(c.publishDate) > now) return false;
+          if (onlyShorts === true && !c.isShort) return false;
+          if (onlyShorts === false && c.isShort) return false;
+          if (activeCategory !== 'All' && c.category !== activeCategory) return false;
+          if (searchQuery) {
+            const hay = `${c.title} ${c.description} ${(c.tags || []).join(' ')} ${c.category}`.toLowerCase();
+            if (!hay.includes(searchQuery)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (sortMode === 'oldest') return new Date(a.publishDate) - new Date(b.publishDate);
+          if (sortMode === 'views') return (b.views || 0) - (a.views || 0);
+          return new Date(b.publishDate) - new Date(a.publishDate);
+        });
+    }
+
+    function clipCardHTML(clip, isShort = false) {
+      const now = new Date();
+      const isFuture = new Date(clip.publishDate) > now;
+      const thumb = clip.thumbnail || `https://placehold.co/${isShort ? '360x640' : '640x360'}/18181b/a1a1aa?text=1080p`;
+      const exact = new Date(clip.publishDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      return `
+        <article class="group flex flex-col">
+          <div onclick="openWatchModal('${clip.id}')" class="relative ${isShort ? 'aspect-[9/16]' : 'aspect-video'} cursor-pointer overflow-hidden rounded-xl bg-yt-card">
+            <img src="${escapeHtml(thumb)}" alt="${escapeHtml(clip.title)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+            <span class="absolute left-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-white">${isFuture ? 'SCHEDULED' : '1080p HD'}</span>
+            <span class="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white">${escapeHtml(clip.duration || '0:10')}</span>
+          </div>
+          <div class="mt-2.5 flex items-start justify-between gap-2">
+            <div onclick="openWatchModal('${clip.id}')" class="min-w-0 flex-1 cursor-pointer">
+              <h3 class="line-clamp-2 text-sm font-semibold leading-snug text-white group-hover:text-yt-blue">${escapeHtml(clip.title)}</h3>
+              <div class="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-yt-muted">
+                <span>${formatViews(clip.views)}</span>
+                <span>•</span>
+                <span data-rel-id="${clip.id}" class="tabular-nums font-medium ${isFuture ? 'text-amber-400' : 'text-yt-muted'}">${formatRelativeTime(clip.publishDate, now)}</span>
+              </div>
+              <div class="mt-0.5 text-[11px] text-yt-muted/60">${exact}</div>
+            </div>
+            <button onclick="openClipModal('${clip.id}')" title="Edit Date / Info" class="shrink-0 rounded-full p-1.5 text-yt-muted hover:bg-yt-card hover:text-white">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3a2 2 0 01.586-1.414z"/></svg>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderChannelContent() {
+      const box = document.getElementById('channel-tab-content');
+      if (currentTab === 'home') {
+        const videos = getFilteredClips(false);
+        const shorts = getFilteredClips(true);
+        const featured = videos[0];
+        box.innerHTML = `
+          ${featured ? `
+            <div class="mb-8 grid grid-cols-1 gap-5 rounded-2xl border border-yt-border bg-yt-surface p-4 lg:grid-cols-3">
+              <div onclick="openWatchModal('${featured.id}')" class="relative aspect-video cursor-pointer overflow-hidden rounded-xl bg-black lg:col-span-2">
+                <img src="${escapeHtml(featured.thumbnail)}" class="h-full w-full object-cover" />
+                <span class="absolute left-3 top-3 rounded bg-yt-red px-2 py-0.5 text-[10px] font-bold uppercase text-white">Featured</span>
+              </div>
+              <div class="flex flex-col justify-center">
+                <h2 class="text-xl font-bold">${escapeHtml(featured.title)}</h2>
+                <p class="mt-1 text-xs text-yt-muted">${formatViews(featured.views)} • <span data-rel-id="${featured.id}" class="tabular-nums">${formatRelativeTime(featured.publishDate)}</span></p>
+                <p class="mt-3 line-clamp-2 text-sm text-yt-muted">${escapeHtml(featured.description)}</p>
+                <div class="mt-4 flex gap-2">
+                  <button onclick="openWatchModal('${featured.id}')" class="rounded-full bg-white px-5 py-2 text-xs font-semibold text-black hover:bg-neutral-200">Watch 1080p</button>
+                  <button onclick="openClipModal('${featured.id}')" class="rounded-full bg-yt-card px-4 py-2 text-xs font-semibold text-white hover:bg-yt-hover">Edit Date</button>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+          <h3 class="mb-4 text-base font-bold">Latest Videos</h3>
+          <div class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">${videos.map(c => clipCardHTML(c, false)).join('') || '<p class="text-sm text-yt-muted">No matching videos.</p>'}</div>
+          ${shorts.length ? `<h3 class="mb-4 mt-10 text-base font-bold">Shorts</h3><div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">${shorts.map(c => clipCardHTML(c, true)).join('')}</div>` : ''}
+        `;
+      } else if (currentTab === 'videos') {
+        const list = getFilteredClips(false);
+        box.innerHTML = `<div class="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">${list.map(c => clipCardHTML(c, false)).join('') || '<p class="text-sm text-yt-muted">No videos found.</p>'}</div>`;
+      } else if (currentTab === 'shorts') {
+        const list = getFilteredClips(true);
+        box.innerHTML = `<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">${list.map(c => clipCardHTML(c, true)).join('') || '<p class="text-sm text-yt-muted">No shorts found.</p>'}</div>`;
+      } else if (currentTab === 'playlists') {
+        box.innerHTML = `
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-base font-bold">Playlists</h2>
+            <button onclick="createPlaylist()" class="rounded-full bg-yt-card px-4 py-1.5 text-xs font-semibold text-white hover:bg-yt-hover">+ New Playlist</button>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            ${state.playlists.map(pl => {
+              const items = pl.clipIds.map(id => state.clips.find(c => c.id === id)).filter(Boolean);
+              const cover = items[0]?.thumbnail || 'https://placehold.co/640x360/18181b/a1a1aa?text=Playlist';
+              return `
+                <div class="rounded-2xl border border-yt-border bg-yt-surface p-3">
+                  <div class="relative aspect-video overflow-hidden rounded-xl bg-yt-card">
+                    <img src="${escapeHtml(cover)}" class="h-full w-full object-cover" />
+                    <span class="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-0.5 text-xs font-semibold text-white">${items.length} clips</span>
+                  </div>
+                  <div class="mt-3 flex items-center justify-between">
+                    <h3 class="font-bold">${escapeHtml(pl.name)}</h3>
+                    ${items[0] ? `<button onclick="openWatchModal('${items[0].id}')" class="text-xs font-semibold text-yt-blue hover:underline">Play</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (currentTab === 'about') {
+        const totalViews = state.clips.reduce((s, c) => s + (Number(c.views) || 0), 0);
+        box.innerHTML = `
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div class="rounded-2xl border border-yt-border bg-yt-surface p-6 md:col-span-2">
+              <h2 class="text-lg font-bold">Description</h2>
+              <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-yt-muted">${escapeHtml(state.profile.bio)}</p>
+            </div>
+            <div class="rounded-2xl border border-yt-border bg-yt-surface p-6 text-sm space-y-3">
+              <h2 class="text-lg font-bold">Stats</h2>
+              <div class="flex justify-between border-b border-yt-border pb-2"><span class="text-yt-muted">Joined</span><span>${escapeHtml(state.profile.joinDate || '2024')}</span></div>
+              <div class="flex justify-between border-b border-yt-border pb-2"><span class="text-yt-muted">Total Views</span><span class="font-semibold">${formatViews(totalViews).replace(' views', '')}</span></div>
+              <div class="flex justify-between"><span class="text-yt-muted">Total Clips</span><span class="font-semibold">${state.clips.length}</span></div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function createPlaylist() {
+      const name = 'Collection ' + (state.playlists.length + 1);
+      state.playlists.push({ id: 'pl-' + Date.now(), name, clipIds: [] });
+      persistState();
+      renderChannelContent();
+      showToast(`Created playlist "${name}"`);
+    }
+
+    // STUDIO DASHBOARD
+    function renderStudio() {
+      const totalViews = state.clips.reduce((s, c) => s + (Number(c.views) || 0), 0);
+      const totalLikes = state.clips.reduce((s, c) => s + (Number(c.likes) || 0), 0);
+      const now = new Date();
+      const avgAgeDays = state.clips.length
+        ? (state.clips.reduce((s, c) => s + Math.max(0, (now - new Date(c.publishDate)) / 86400000), 0) / state.clips.length).toFixed(1)
+        : 0;
+
+      document.getElementById('studio-analytics').innerHTML = [
+        ['Total Views', formatViews(totalViews).replace(' views', ''), 'text-white'],
+        ['Total Clips', state.clips.length, 'text-yt-blue'],
+        ['Subscribers', state.profile.subscribers.split(' ')[0], 'text-white'],
+        ['Total Likes', totalLikes.toLocaleString(), 'text-emerald-400'],
+        ['Avg Publish Age', `${avgAgeDays}d`, 'text-amber-400']
+      ].map(([label, val, cls]) => `
+        <div class="rounded-2xl border border-yt-border bg-yt-surface p-4">
+          <div class="text-xs text-yt-muted">${label}</div>
+          <div class="mt-1 text-2xl font-extrabold tabular-nums ${cls}">${val}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('studio-table-body').innerHTML = state.clips
+        .slice()
+        .sort((a, b) => new Date(b.publishDate) - new Date(a.publishDate))
+        .map(c => {
+          const isFuture = new Date(c.publishDate) > now;
+          const status = c.unlisted ? 'Unlisted' : isFuture ? 'Scheduled' : 'Public';
+          const badgeCls = c.unlisted ? 'bg-neutral-500/20 text-neutral-300' : isFuture ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300';
+          return `
+            <tr class="hover:bg-yt-card/40">
+              <td class="px-5 py-3">
+                <div class="flex items-center gap-3">
+                  <img src="${escapeHtml(c.thumbnail)}" class="h-10 w-16 shrink-0 rounded object-cover" />
+                  <div class="min-w-0">
+                    <div class="truncate font-semibold text-white max-w-[220px]">${escapeHtml(c.title)}</div>
+                    <div class="text-[11px] text-yt-muted">${escapeHtml(c.category)} • ${c.isShort ? 'Short 9:16' : 'Video 16:9'}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeCls}">${status}</span></td>
+              <td class="px-4 py-3 text-xs">
+                <div class="text-white">${new Date(c.publishDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div>
+                <div data-rel-id="${c.id}" class="tabular-nums text-yt-muted">${formatRelativeTime(c.publishDate, now)}</div>
+              </td>
+              <td class="px-4 py-3 text-right tabular-nums">${(c.views || 0).toLocaleString()}</td>
+              <td class="px-4 py-3 text-right tabular-nums">${(c.likes || 0).toLocaleString()}</td>
+              <td class="px-5 py-3 text-right">
+                <div class="inline-flex gap-1.5">
+                  <button onclick="openClipModal('${c.id}')" class="rounded bg-yt-card px-2.5 py-1 text-xs font-medium text-white hover:bg-yt-hover">Edit / Date</button>
+                  <button onclick="duplicateClip('${c.id}')" class="rounded bg-yt-card px-2.5 py-1 text-xs font-medium text-yt-muted hover:bg-yt-hover hover:text-white">Copy</button>
+                  <button onclick="deleteClipById('${c.id}')" class="rounded bg-red-500/15 px-2.5 py-1 text-xs font-medium text-red-400 hover:bg-red-500/25">Del</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function duplicateClip(id) {
+      const orig = state.clips.find(c => c.id === id);
+      if (!orig) return;
+      state.clips.unshift({ ...JSON.parse(JSON.stringify(orig)), id: 'clip-' + Date.now(), title: orig.title + ' (Copy)' });
+      persistState();
+      renderStudio();
+      showToast('Clip duplicated');
+    }
+
+    function deleteClipById(id) {
+      state.clips = state.clips.filter(c => c.id !== id);
+      persistState();
+      renderStudio();
+      renderProfile();
+      showToast('Clip deleted');
+    }
+
+    // WATCH MODAL
+    function openWatchModal(id) {
+      const clip = state.clips.find(c => c.id === id);
+      if (!clip) return;
+      activeWatchId = id;
+      clip.views = (Number(clip.views) || 0) + 1;
+      persistState();
+
+      const video = document.getElementById('watch-video');
+      video.src = clip.videoUrl;
+      video.playbackRate = 1;
+      video.loop = false;
+      document.getElementById('player-speed').value = '1';
+      document.getElementById('player-loop-btn').textContent = 'Loop: Off';
+
+      document.getElementById('watch-title').textContent = clip.title;
+      document.getElementById('watch-avatar').src = state.profile.avatar;
+      document.getElementById('watch-channel-name').textContent = state.profile.name;
+      document.getElementById('watch-channel-subs').textContent = state.profile.subscribers;
+      document.getElementById('watch-views').textContent = formatViews(clip.views);
+      document.getElementById('watch-like-count').textContent = clip.likes || 0;
+      document.getElementById('watch-description').textContent = clip.description || '';
+      document.getElementById('watch-tags').innerHTML = (clip.tags || []).map(t =>
+        `<button onclick="closeWatchModal(); onSearchChange('${escapeHtml(t)}');" class="text-xs font-medium text-yt-blue hover:underline">#${escapeHtml(t)}</button>`
+      ).join('');
+
+      document.getElementById('watch-playlist-select').innerHTML =
+        `<option value="">+ Add to Playlist</option>` +
+        state.playlists.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+
+      document.getElementById('watch-edit-btn').onclick = () => { closeWatchModal(); openClipModal(id); };
+      updateWatchTime(clip, new Date());
+      renderComments(clip);
+      renderUpNext(id);
+
+      document.getElementById('watch-modal').classList.remove('hidden');
+    }
+
+    function updateWatchTime(clip, now) {
+      const isFuture = new Date(clip.publishDate) > now;
+      const el = document.getElementById('watch-relative');
+      el.textContent = formatRelativeTime(clip.publishDate, now);
+      el.className = `tabular-nums ${isFuture ? 'text-amber-400' : 'text-emerald-400'}`;
+      document.getElementById('watch-exact-date').textContent = `(${new Date(clip.publishDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })})`;
+    }
+
+    function closeWatchModal() {
+      const v = document.getElementById('watch-video');
+      v.pause();
+      v.removeAttribute('src');
+      activeWatchId = null;
+      document.getElementById('watch-modal').classList.add('hidden');
+      if (appMode === 'channel') renderChannelContent();
+      else renderStudio();
+    }
+
+    function setPlaybackSpeed(val) { document.getElementById('watch-video').playbackRate = parseFloat(val); }
+    function togglePlayerLoop() {
+      const v = document.getElementById('watch-video');
+      v.loop = !v.loop;
+      document.getElementById('player-loop-btn').textContent = v.loop ? 'Loop: On' : 'Loop: Off';
+    }
+    async function togglePiP() {
+      try {
+        const v = document.getElementById('watch-video');
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else await v.requestPictureInPicture();
+      } catch { showToast('Picture-in-Picture unavailable'); }
+    }
+
+    function toggleWatchReaction(type) {
+      const c = state.clips.find(x => x.id === activeWatchId);
+      if (!c) return;
+      if (type === 'like') {
+        c.likes = (c.likes || 0) + (c.reaction === 'like' ? -1 : 1);
+        c.reaction = c.reaction === 'like' ? null : 'like';
+      } else {
+        if (c.reaction === 'like') c.likes = Math.max(0, (c.likes || 0) - 1);
+        c.reaction = c.reaction === 'dislike' ? null : 'dislike';
+      }
+      persistState();
+      document.getElementById('watch-like-count').textContent = c.likes || 0;
+    }
+
+    function addClipToPlaylist(plId) {
+      if (!plId || !activeWatchId) return;
+      const pl = state.playlists.find(p => p.id === plId);
+      if (pl && !pl.clipIds.includes(activeWatchId)) {
+        pl.clipIds.push(activeWatchId);
+        persistState();
+        showToast(`Added to ${pl.name}`);
+      }
+      document.getElementById('watch-playlist-select').value = '';
+    }
+
+    function renderComments(clip) {
+      const list = (clip.comments || []).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      document.getElementById('comment-count').textContent = list.length;
+      document.getElementById('comments-list').innerHTML = list.map(cm => `
+        <div class="rounded-xl border border-yt-border/60 bg-yt-surface p-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-white">${escapeHtml(cm.author)}</span>
+              ${cm.pinned ? '<span class="rounded bg-yt-blue/20 px-1.5 py-0.5 text-[10px] font-bold text-yt-blue">PINNED</span>' : ''}
+              <span class="text-yt-muted">${formatRelativeTime(cm.date)}</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="pinComment('${cm.id}')" class="text-yt-muted hover:text-white">${cm.pinned ? 'Unpin' : 'Pin'}</button>
+              <button onclick="deleteComment('${cm.id}')" class="text-red-400 hover:underline">Del</button>
+            </div>
+          </div>
+          <p class="mt-1.5 text-sm text-yt-text/90">${escapeHtml(cm.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function addComment(e) {
+      e.preventDefault();
+      const clip = state.clips.find(c => c.id === activeWatchId);
+      if (!clip) return;
+      clip.comments = clip.comments || [];
+      clip.comments.unshift({
+        id: 'cm-' + Date.now(),
+        author: document.getElementById('comment-author').value.trim() || 'Viewer',
+        text: document.getElementById('comment-text').value.trim(),
+        pinned: false,
+        likes: 0,
+        date: document.getElementById('comment-date').value || offsetISO(0)
+      });
+      document.getElementById('comment-text').value = '';
+      persistState();
+      renderComments(clip);
+    }
+
+    function pinComment(cmId) {
+      const clip = state.clips.find(c => c.id === activeWatchId);
+      const cm = clip?.comments?.find(x => x.id === cmId);
+      if (cm) { cm.pinned = !cm.pinned; persistState(); renderComments(clip); }
+    }
+
+    function deleteComment(cmId) {
+      const clip = state.clips.find(c => c.id === activeWatchId);
+      if (clip) { clip.comments = clip.comments.filter(x => x.id !== cmId); persistState(); renderComments(clip); }
+    }
+
+    function renderUpNext(currentId) {
+      const others = state.clips.filter(c => c.id !== currentId);
+      document.getElementById('up-next-list').innerHTML = others.map(c => `
+        <div onclick="openWatchModal('${c.id}')" class="flex cursor-pointer gap-2.5 rounded-xl p-1.5 transition hover:bg-yt-card">
+          <img src="${escapeHtml(c.thumbnail)}" class="h-16 w-28 shrink-0 rounded-lg object-cover" />
+          <div class="min-w-0">
+            <div class="line-clamp-2 text-xs font-semibold text-white">${escapeHtml(c.title)}</div>
+            <div class="mt-1 text-[11px] text-yt-muted">${formatViews(c.views)}</div>
+            <div class="text-[11px] text-yt-muted">${formatRelativeTime(c.publishDate)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // CLIP MODAL + PRESETS
+    function setDatePreset(hoursAgo) {
+      document.getElementById('clip-date').value = offsetISO(hoursAgo);
+    }
+
+    function openClipModal(id = null) {
+      const modal = document.getElementById('clip-modal');
+      const del = document.getElementById('clip-delete-btn');
+      if (id) {
+        const c = state.clips.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('clip-id').value = c.id;
+        document.getElementById('clip-title').value = c.title;
+        document.getElementById('clip-date').value = c.publishDate.slice(0, 16);
+        document.getElementById('clip-url').value = c.videoUrl || '';
+        document.getElementById('clip-thumb').value = c.thumbnail || '';
+        document.getElementById('clip-category').value = c.category || 'Highlights';
+        document.getElementById('clip-tags').value = (c.tags || []).join(', ');
+        document.getElementById('clip-duration').value = c.duration || '0:10';
+        document.getElementById('clip-views').value = c.views || 0;
+        document.getElementById('clip-likes').value = c.likes || 0;
+        document.getElementById('clip-is-short').checked = !!c.isShort;
+        document.getElementById('clip-hide-future').checked = !!c.hideUntilPublished;
+        document.getElementById('clip-unlisted').checked = !!c.unlisted;
+        document.getElementById('clip-desc').value = c.description || '';
+        del.classList.remove('hidden');
+      } else {
+        document.getElementById('clip-id').value = '';
+        document.getElementById('clip-title').value = '';
+        document.getElementById('clip-date').value = offsetISO(0);
+        document.getElementById('clip-url').value = '';
+        document.getElementById('clip-thumb').value = '';
+        document.getElementById('clip-tags').value = '1080p, 10s';
+        document.getElementById('clip-duration').value = '0:10';
+        document.getElementById('clip-views').value = 0;
+        document.getElementById('clip-likes').value = 0;
+        document.getElementById('clip-is-short').checked = false;
+        document.getElementById('clip-hide-future').checked = false;
+        document.getElementById('clip-unlisted').checked = false;
+        document.getElementById('clip-desc').value = '';
+        del.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClipModal() {
+      const m = document.getElementById('clip-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handleLocalVideo(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      document.getElementById('clip-url').value = URL.createObjectURL(f);
+      showToast('Local video loaded for preview');
+    }
+
+    function captureAutoThumbnail() {
+      const url = document.getElementById('clip-url').value.trim();
+      if (!url) return showToast('Enter a video URL or pick a local file first');
+      const v = document.createElement('video');
+      v.crossOrigin = 'anonymous';
+      v.src = url;
+      v.currentTime = 1;
+      v.onloadeddata = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 640; canvas.height = 360;
+          canvas.getContext('2d').drawImage(v, 0, 0, 640, 360);
+          document.getElementById('clip-thumb').value = canvas.toDataURL('image/jpeg', 0.8);
+          showToast('Thumbnail captured!');
+        } catch {
+          showToast('Host blocked frame capture — paste a thumbnail URL instead.');
+        }
+      };
+    }
+
+    function saveClip(e) {
+      e.preventDefault();
+      const id = document.getElementById('clip-id').value;
+      const payload = {
+        id: id || 'clip-' + Date.now(),
+        title: document.getElementById('clip-title').value.trim(),
+        publishDate: document.getElementById('clip-date').value,
+        videoUrl: document.getElementById('clip-url').value.trim() || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        thumbnail: document.getElementById('clip-thumb').value.trim(),
+        category: document.getElementById('clip-category').value,
+        tags: document.getElementById('clip-tags').value.split(',').map(s => s.trim()).filter(Boolean),
+        duration: document.getElementById('clip-duration').value.trim() || '0:10',
+        views: Number(document.getElementById('clip-views').value) || 0,
+        likes: Number(document.getElementById('clip-likes').value) || 0,
+        isShort: document.getElementById('clip-is-short').checked,
+        hideUntilPublished: document.getElementById('clip-hide-future').checked,
+        unlisted: document.getElementById('clip-unlisted').checked,
+        description: document.getElementById('clip-desc').value.trim()
+      };
+      if (id) {
+        const idx = state.clips.findIndex(c => c.id === id);
+        if (idx !== -1) state.clips[idx] = { ...state.clips[idx], ...payload };
+        showToast('Clip & publish date updated everywhere');
+      } else {
+        state.clips.unshift({ ...payload, comments: [], reaction: null });
+        showToast('New 1080p clip uploaded');
+      }
+      persistState();
+      renderProfile();
+      if (appMode === 'studio') renderStudio(); else renderChannelContent();
+      closeClipModal();
+    }
+
+    function deleteCurrentClip() {
+      const id = document.getElementById('clip-id').value;
+      if (id) { deleteClipById(id); closeClipModal(); }
+    }
+
+    // PROFILE MODAL
+    function openProfileModal() {
+      const p = state.profile;
+      document.getElementById('prof-name').value = p.name;
+      document.getElementById('prof-handle').value = p.handle;
+      document.getElementById('prof-subs').value = p.subscribers;
+      document.getElementById('prof-verified').checked = !!p.verified;
+      document.getElementById('prof-avatar').value = p.avatar;
+      document.getElementById('prof-banner').value = p.banner;
+      document.getElementById('prof-bio').value = p.bio;
+      const m = document.getElementById('profile-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeProfileModal() {
+      const m = document.getElementById('profile-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function saveProfile(e) {
+      e.preventDefault();
+      state.profile = {
+        ...state.profile,
+        name: document.getElementById('prof-name').value.trim(),
+        handle: document.getElementById('prof-handle').value.trim(),
+        subscribers: document.getElementById('prof-subs').value.trim(),
+        verified: document.getElementById('prof-verified').checked,
+        avatar: document.getElementById('prof-avatar').value.trim(),
+        banner: document.getElementById('prof-banner').value.trim(),
+        bio: document.getElementById('prof-bio').value.trim()
+      };
+      persistState();
+      renderProfile();
+      closeProfileModal();
+      showToast('Channel profile saved');
+    }
+
+    // EXPORT / IMPORT / RESET
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cliptube-studio-backup.json';
+      a.click();
+      showToast('Exported backup JSON');
+    }
+    function importData(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed.profile && Array.isArray(parsed.clips)) {
+            state = parsed;
+            persistState();
+            renderProfile();
+            renderStudio();
+            renderChannelContent();
+            showToast('Backup imported!');
+          }
+        } catch { showToast('Invalid JSON file'); }
+      };
+      r.readAsText(f);
+    }
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      persistState();
+      renderProfile();
+      renderStudio();
+      renderChannelContent();
+      showToast('Demo data restored');
+    }
+
+    // REAL-TIME 1-SECOND ENGINE
+    function tick() {
+      const now = new Date();
+      const clock = document.getElementById('live-clock');
+      if (clock) clock.textContent = now.toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' });
+
+      document.querySelectorAll('[data-rel-id]').forEach(el => {
+        const clip = state.clips.find(c => c.id === el.dataset.relId);
+        if (!clip) return;
+        const isFuture = new Date(clip.publishDate) > now;
+        el.textContent = formatRelativeTime(clip.publishDate, now);
+        el.className = `tabular-nums font-medium ${isFuture ? 'text-amber-400' : 'text-yt-muted'}`;
+      });
+
+      if (activeWatchId) {
+        const c = state.clips.find(x => x.id === activeWatchId);
+        if (c) updateWatchTime(c, now);
+      }
+    }
+
+    renderProfile();
+    renderChannelContent();
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
